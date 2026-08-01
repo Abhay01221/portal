@@ -1,0 +1,318 @@
+// PG Payment Management Portal — Prisma Schema
+// Phase 1: Foundation models only
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum Role {
+  OWNER
+  MANAGER
+  ACCOUNTANT
+}
+
+enum RoomStatus {
+  AVAILABLE
+  OCCUPIED
+  MAINTENANCE
+}
+
+enum TenantStatus {
+  ACTIVE
+  INACTIVE
+  NOTICE_PERIOD
+}
+
+enum PaymentStatus {
+  UPCOMING   // dueDate within next 7 days, not yet paid
+  PENDING    // not yet paid, not overdue, not upcoming
+  PARTIAL    // 0 < amountPaid < totalDue
+  PAID       // amountPaid >= totalDue
+  OVERDUE    // dueDate < today and not paid
+  WAIVED     // written off by owner
+}
+
+enum PaymentMode {
+  CASH
+  BANK_TRANSFER
+  UPI
+  CHEQUE
+  ONLINE
+}
+
+// ─── Models ───────────────────────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  emailVerified DateTime?
+  passwordHash  String
+  image         String?
+  role          Role      @default(OWNER)
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  properties  Property[]
+  accounts    Account[]
+  sessions    Session[]
+  activities  Activity[]
+}
+
+// Auth.js adapter models
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Property {
+  id          String   @id @default(cuid())
+  name        String
+  address     String
+  city        String
+  state       String
+  pincode     String
+  description String?
+  image       String?
+  ownerId     String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  owner    User     @relation(fields: [ownerId], references: [id])
+  rooms    Room[]
+  tenants  Tenant[]
+  settings Setting?
+}
+
+model Room {
+  id           String     @id @default(cuid())
+  propertyId   String
+  roomNumber   String
+  floor        Int        @default(0)
+  capacity     Int        @default(1) // max beds
+  monthlyRent  Float
+  deposit      Float      @default(0)
+  description  String?
+  amenities    String[]   @default([])
+  status       RoomStatus @default(AVAILABLE)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  // Relations
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  beds     Bed[]
+  tenants  Tenant[]
+
+  @@unique([propertyId, roomNumber])
+}
+
+model Bed {
+  id        String   @id @default(cuid())
+  roomId    String
+  bedLabel  String   // e.g. "A", "B", "Top", "Bottom"
+  isOccupied Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  room   Room    @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  tenant Tenant?
+
+  @@unique([roomId, bedLabel])
+}
+
+model Tenant {
+  id               String       @id @default(cuid())
+  propertyId       String
+  roomId           String
+  bedId            String?      @unique
+  name             String
+  email            String?
+  phone            String
+  alternatePhone   String?
+  photo            String?      // Cloudinary URL
+  idProofType      String?      // Aadhaar, PAN, Passport, etc.
+  idProofNumber    String?
+  occupation       String?
+  company          String?
+  emergencyContact String?
+  emergencyPhone   String?
+  status           TenantStatus @default(ACTIVE)
+  notes            String?
+
+  // Financial
+  monthlyRent    Float
+  securityDeposit Float  @default(0)
+  depositPaid    Float  @default(0)
+  dueDay         Int    @default(1) // day of month rent is due (1-28)
+
+  // Lease
+  moveInDate       DateTime
+  moveOutDate      DateTime?
+  agreementExpiry  DateTime?
+  noticePeriodDays Int      @default(30)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  property       Property        @relation(fields: [propertyId], references: [id])
+  room           Room            @relation(fields: [roomId], references: [id])
+  bed            Bed?            @relation(fields: [bedId], references: [id])
+  leaseAgreements LeaseAgreement[]
+  rentSchedules  RentSchedule[]
+  payments       Payment[]
+  activities     Activity[]
+}
+
+model LeaseAgreement {
+  id            String   @id @default(cuid())
+  tenantId      String
+  documentUrl   String?  // Cloudinary URL
+  startDate     DateTime
+  endDate       DateTime
+  monthlyRent   Float
+  securityDeposit Float
+  terms         String?  @db.Text
+  isSigned      Boolean  @default(false)
+  signedAt      DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model RentSchedule {
+  id         String   @id @default(cuid())
+  tenantId   String
+  dueDate    DateTime
+  rentAmount Float
+  // Proration: (monthlyRent / daysInMonth) × daysOccupied, rounded to ₹1
+  // isProratedFirstMonth flag to identify proration cases
+  isProratedFirstMonth Boolean @default(false)
+  prorationDays        Int?
+  isGenerated Boolean  @default(false) // auto-generated vs manual
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  payments Payment[]
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  tenantId       String
+  rentScheduleId String?
+  
+  rentAmount     Float
+  lateFeeAmount  Float         @default(0)
+  discountAmount Float         @default(0) // any manual discount
+  totalDue       Float         // rentAmount + lateFeeAmount - discountAmount
+  amountPaid     Float         @default(0)
+  balance        Float         // totalDue - amountPaid (computed, stored for query perf)
+  
+  // Status is computed from business rules but stored for query performance:
+  // PAID: amountPaid >= totalDue
+  // PARTIAL: 0 < amountPaid < totalDue
+  // OVERDUE: dueDate < today AND status != PAID
+  // UPCOMING: dueDate within next 7 days AND status != PAID
+  // PENDING: not any of above
+  status         PaymentStatus
+  
+  dueDate        DateTime
+  paidDate       DateTime?
+  paymentMode    PaymentMode?
+  transactionRef String?       // bank ref / UTR / cheque number
+  notes          String?
+
+  // Late fee metadata
+  lateFeeApplied   Boolean  @default(false)
+  lateFeeAppliedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  rentSchedule RentSchedule? @relation(fields: [rentScheduleId], references: [id])
+}
+
+// Configurable settings per property (fallback to global defaults)
+model Setting {
+  id         String  @id @default(cuid())
+  propertyId String? @unique // null = global default
+  
+  // Late fee rules
+  lateFeeGracePeriodDays  Int   @default(3)    // days after due before flat fee applies
+  lateFeeFlat             Float @default(0)    // flat fee amount in ₹
+  lateFeeRecurringAmount  Float @default(0)    // recurring daily fee after flat fee
+  lateFeeRecurringUnit    String @default("DAILY") // DAILY or WEEKLY
+
+  // GST
+  gstEnabled   Boolean @default(false)
+  gstRate      Float   @default(18) // percentage
+
+  // Notifications
+  reminderDaysBefore String @default("7,3,1") // comma-separated days before due
+  reminderDaysAfter  String @default("1,3,7,15,30") // comma-separated days after due
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  property Property? @relation(fields: [propertyId], references: [id])
+}
+
+// Activity log for recent activity feed
+model Activity {
+  id         String   @id @default(cuid())
+  userId     String?
+  tenantId   String?
+  type       String   // PAYMENT_RECEIVED, TENANT_ADDED, LEASE_EXPIRING, etc.
+  title      String
+  description String?
+  metadata   Json?    // flexible payload
+  createdAt  DateTime @default(now())
+
+  user   User?   @relation(fields: [userId], references: [id])
+  tenant Tenant? @relation(fields: [tenantId], references: [id])
+}

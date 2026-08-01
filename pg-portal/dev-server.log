@@ -1,0 +1,199 @@
+
+> pg-portal@0.1.0 dev
+> next dev
+
+▲ Next.js 16.2.12 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.56.1:3000
+- Environments: .env
+✓ Ready in 843ms
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+
+ GET /login 200 in 1157ms (next.js: 357ms, proxy.ts: 148ms, application-code: 652ms)
+⨯ TypeError: Cannot read properties of null (reading 'user')
+    at DashboardPage (src\app\(dashboard)\dashboard\page.tsx:134:58)
+  132 |     };
+  133 |   }
+> 134 |   return <DashboardClient data={data} userName={session!.user.name ?? "Owner"} />;
+      |                                                          ^
+  135 | }
+  136 | {
+  digest: '1382006296'
+}
+ GET /dashboard 307 in 491ms (next.js: 121ms, proxy.ts: 8ms, application-code: 362ms)
+ GET /tenants 200 in 968ms (next.js: 94ms, proxy.ts: 17ms, application-code: 857ms)
+[browser] Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozilla.org/en-US/docs/Web/HTML/Element/template). 
+[browser] Uncaught Error: Hydration failed because the server rendered HTML didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <RedirectBoundary>
+      <RedirectErrorBoundary router={{...}}>
+        <InnerLayoutRouter url="/tenants" tree={[...]} params={{}} cacheNode={{rsc:{...}, ...}} segmentPath={[...]} ...>
+          <SegmentViewNode type="layout" pagePath="(dashboard...">
+            <SegmentTrieNode>
+            <script>
+            <script>
+            <script>
+            <script>
+            <script>
+            <DashboardLayout>
+              <div className="flex h-scr...">
+                <Sidebar>
+                <div className="flex flex-...">
+                  <Navbar user={{name:"Raje...", ...}}>
+                    <header className="flex h-16 ...">
+                      <div>
+                      <div className="flex items...">
+                        <button onClick={function onClick} className="flex h-9 w..." aria-label="Toggle theme">
+                          <Sun className="h-4 w-4" aria-hidden="true">
+                            <svg
+                              ref={null}
+                              xmlns="http://www.w3.org/2000/svg"
+                              width={24}
+                              height={24}
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth={2}
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
++                             className="lucide lucide-sun h-4 w-4"
+-                             className="lucide lucide-moon h-4 w-4"
+                              aria-hidden="true"
+                            >
++                             <circle cx="12" cy="12" r="4">
+-                             <path
+-                               d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268..."
+-                             >
+                              ...
+                        ...
+                  ...
+        ...
+
+    at <unknown> (https://react.dev/link/hydration-mismatch)
+    at circle (<anonymous>)
+    at Array.map (<anonymous>)
+    at Navbar (src/components/layout/navbar.tsx:48:13)
+    at DashboardLayout (src\app\(dashboard)\layout.tsx:14:9)
+  46 |         >
+  47 |           {theme === "dark" ? (
+> 48 |             <Sun className="h-4 w-4" aria-hidden="true" />
+     |             ^
+  49 |           ) : (
+  50 |             <Moon className="h-4 w-4" aria-hidden="true" />
+  51 |           )}
+ GET /tenants 200 in 354ms (next.js: 17ms, proxy.ts: 31ms, application-code: 306ms)
+[browser] Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozilla.org/en-US/docs/Web/HTML/Element/template). 
+[browser] Uncaught Error: Hydration failed because the server rendered HTML didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <RedirectBoundary>
+      <RedirectErrorBoundary router={{...}}>
+        <InnerLayoutRouter url="/tenants" tree={[...]} params={{}} cacheNode={{rsc:{...}, ...}} segmentPath={[...]} ...>
+          <SegmentViewNode type="layout" pagePath="(dashboard...">
+            <SegmentTrieNode>
+            <script>
+            <script>
+            <script>
+            <script>
+            <script>
+            <DashboardLayout>
+              <div className="flex h-scr...">
+                <Sidebar>
+                <div className="flex flex-...">
+                  <Navbar user={{name:"Raje...", ...}}>
+                    <header className="flex h-16 ...">
+                      <div>
+                      <div className="flex items...">
+                        <button onClick={function onClick} className="flex h-9 w..." aria-label="Toggle theme">
+                          <Sun className="h-4 w-4" aria-hidden="true">
+                            <svg
+                              ref={null}
+                              xmlns="http://www.w3.org/2000/svg"
+                              width={24}
+                              height={24}
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth={2}
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
++                             className="lucide lucide-sun h-4 w-4"
+-                             className="lucide lucide-moon h-4 w-4"
+                              aria-hidden="true"
+                            >
++                             <circle cx="12" cy="12" r="4">
+-                             <path
+-                               d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268..."
+-                             >
+                              ...
+                        ...
+                  ...
+        ...
+
+    at <unknown> (https://react.dev/link/hydration-mismatch)
+    at circle (<anonymous>)
+    at Array.map (<anonymous>)
+    at Navbar (src/components/layout/navbar.tsx:48:13)
+    at DashboardLayout (src\app\(dashboard)\layout.tsx:14:9)
+  46 |         >
+  47 |           {theme === "dark" ? (
+> 48 |             <Sun className="h-4 w-4" aria-hidden="true" />
+     |             ^
+  49 |           ) : (
+  50 |             <Moon className="h-4 w-4" aria-hidden="true" />
+  51 |           )}
+ GET /dashboard 200 in 322ms (next.js: 10ms, proxy.ts: 10ms, application-code: 302ms)
+○ Compiling /payments ...
+ GET /payments 200 in 3.6s (next.js: 3.5s, proxy.ts: 6ms, application-code: 89ms)
+ GET /tenants 200 in 239ms (next.js: 24ms, proxy.ts: 14ms, application-code: 201ms)
+ GET /dashboard 200 in 280ms (next.js: 6ms, proxy.ts: 5ms, application-code: 269ms)
+ GET /properties 200 in 1908ms (next.js: 1733ms, proxy.ts: 4ms, application-code: 171ms)
+ GET /properties 200 in 312ms (next.js: 30ms, proxy.ts: 43ms, application-code: 240ms)
+ GET /dashboard 200 in 243ms (next.js: 6ms, proxy.ts: 4ms, application-code: 233ms)
+ GET /properties 200 in 72ms (next.js: 4ms, proxy.ts: 4ms, application-code: 63ms)
+ GET /tenants 200 in 338ms (next.js: 8ms, proxy.ts: 5ms, application-code: 324ms)
+ GET /dashboard 200 in 254ms (next.js: 10ms, proxy.ts: 5ms, application-code: 240ms)
+ GET /properties 200 in 167ms (next.js: 5ms, proxy.ts: 4ms, application-code: 157ms)
+ GET /tenants 200 in 127ms (next.js: 5ms, proxy.ts: 4ms, application-code: 118ms)
+ GET /payments 200 in 91ms (next.js: 8ms, proxy.ts: 4ms, application-code: 79ms)
+ GET /settings 200 in 2.2s (next.js: 1990ms, proxy.ts: 3ms, application-code: 221ms)
+ GET /settings 200 in 200ms (next.js: 15ms, proxy.ts: 7ms, application-code: 178ms)
+ GET /settings 200 in 134ms (next.js: 15ms, proxy.ts: 7ms, application-code: 112ms)
+ GET /payments 200 in 233ms (next.js: 8ms, proxy.ts: 6ms, application-code: 218ms)
+ GET /tenants 200 in 80ms (next.js: 6ms, proxy.ts: 4ms, application-code: 70ms)
+ GET /dashboard 200 in 168ms (next.js: 6ms, proxy.ts: 5ms, application-code: 157ms)
+ GET /properties 200 in 295ms (next.js: 28ms, proxy.ts: 13ms, application-code: 254ms)
+○ Compiling /properties/new ...
+ GET /tenants 200 in 558ms (next.js: 112ms, proxy.ts: 9ms, application-code: 437ms)
+ GET /properties/new 200 in 4.6s (next.js: 4.5s, proxy.ts: 7ms, application-code: 99ms)
+ GET /payments 200 in 601ms (next.js: 58ms, proxy.ts: 39ms, application-code: 504ms)
+ GET /payments 200 in 1570ms (next.js: 135ms, proxy.ts: 296ms, application-code: 1139ms)
+ GET /settings 200 in 95ms (next.js: 10ms, proxy.ts: 6ms, application-code: 80ms)
+ GET /settings/profile 200 in 2.3s (next.js: 2.2s, proxy.ts: 6ms, application-code: 133ms)
+ GET /settings 200 in 434ms (next.js: 28ms, proxy.ts: 45ms, application-code: 361ms)
+ GET /dashboard 200 in 369ms (next.js: 9ms, proxy.ts: 7ms, application-code: 353ms)
+ GET /properties 200 in 503ms (next.js: 87ms, proxy.ts: 111ms, application-code: 305ms)
+ GET /tenants 200 in 137ms (next.js: 15ms, proxy.ts: 3ms, application-code: 119ms)
+ GET /payments 200 in 123ms (next.js: 28ms, proxy.ts: 4ms, application-code: 90ms)
+ GET /settings 200 in 101ms (next.js: 18ms, proxy.ts: 4ms, application-code: 78ms)
